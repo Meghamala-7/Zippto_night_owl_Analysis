@@ -60,18 +60,25 @@ p, label {
 
 /* KPI cards */
 [data-testid="stMetric"] {
-    background-color: #F4C4AE;
-    padding: 15px;
+    background-color: #F4C4AE !important;
+    padding: 18px 15px !important;
     border-radius: 10px;
     border: 1px solid #E6A991;
+    min-height: 115px;
 }
 
-[data-testid="stMetricLabel"] {
-    color: #333333 !important;
-}
-
-[data-testid="stMetricValue"] {
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] * {
     color: #183D32 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] * {
+    color: #183D32 !important;
+    font-size: 25px !important;
+    font-weight: 700 !important;
 }
 
 /* Sidebar */
@@ -293,39 +300,19 @@ else:
 
 st.subheader("Overall Business Performance")
 
-k1, k2, k3, k4, k5, k6 = st.columns(6)
+k1, k2, k3 = st.columns(3)
 
-k1.metric(
-    "Night Enabled Stores",
-    f"{night_enabled_count:,}"
-)
+k1.metric("Night Enabled Stores", f"{night_enabled_count:,}")
+k2.metric("Number of Orders", f"{total_orders:,}")
+k3.metric("Total Revenue", f"₹{total_revenue / 1_000_000:.2f}M")
 
-k2.metric(
-    "Number of Orders",
-    f"{total_orders:,}"
-)
+k4, k5, k6 = st.columns(3)
 
-k3.metric(
-    "Total Revenue",
-    f"₹{total_revenue / 1_000_000:.2f}M"
-)
+k4.metric("Total Discounts", f"₹{total_discounts / 1_000_000:.2f}M")
+k5.metric("Night Orders", f"{night_orders:,}")
+k6.metric("Number of Customers", f"{total_customers:,}")
 
-k4.metric(
-    "Total Discounts",
-    f"₹{total_discounts / 1_000_000:.2f}M"
-)
-
-k5.metric(
-    "Night Orders",
-    f"{night_orders:,}"
-)
-
-k6.metric(
-    "Number of Customers",
-    f"{total_customers:,}"
-)
-
-st.divider()
+ 
 
 # ==================================================
 # COMMON CHART LAYOUT

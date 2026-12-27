@@ -395,10 +395,10 @@ fig1.update_layout(
     title_font_size=16
 )
 
-    st.plotly_chart(
-        style_chart(fig1),
-        use_container_width=True
-    )
+st.plotly_chart(
+    style_chart(fig1),
+    use_container_width=True
+)
 
 # ==================================================
 # CHART 2: PROFIT BY CITY

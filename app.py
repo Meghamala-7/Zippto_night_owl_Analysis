@@ -382,7 +382,18 @@ with chart1:
         color_discrete_sequence=[GREEN]
     )
 
-    fig1.update_layout(showlegend=False)
+    fig1.update_traces(
+    texttemplate="%{y:,}",
+    textposition="outside",
+    marker_color="#245C4A"
+)
+
+fig1.update_layout(
+    showlegend=False,
+    yaxis_title="Number of Orders",
+    xaxis_title="Delivery Performance",
+    title_font_size=16
+)
 
     st.plotly_chart(
         style_chart(fig1),

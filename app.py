@@ -15,7 +15,7 @@ st.set_page_config(
 )
 
 # ==================================================
-# COLOUR PALETTE
+# COLOURS
 # ==================================================
 
 DARK_GREEN = "#183D32"
@@ -23,8 +23,8 @@ GREEN = "#245C4A"
 SAGE = "#DDEBE3"
 PEACH = "#F4C4AE"
 PINK = "#D98B83"
-WHITE = "#FFFFFF"
 DARK_TEXT = "#202A25"
+WHITE = "#FFFFFF"
 
 # ==================================================
 # CUSTOM CSS
@@ -32,14 +32,11 @@ DARK_TEXT = "#202A25"
 
 st.markdown("""
 <style>
-
-/* Main background */
 .stApp {
     background-color: #183D32;
     color: #FFFFFF;
 }
 
-/* Main title */
 h1 {
     background-color: #527D70;
     color: #FFFFFF !important;
@@ -48,14 +45,8 @@ h1 {
     font-size: 25px !important;
 }
 
-/* Headings */
 h2, h3 {
     color: #FFFFFF !important;
-}
-
-/* General text */
-p, label {
-    color: #FFFFFF;
 }
 
 /* KPI cards */
@@ -99,16 +90,14 @@ div[data-testid="stPlotlyChart"] {
     padding: 5px;
 }
 
-/* Dividers */
 hr {
     border-color: #8DB6A2;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
 # ==================================================
-# DATA FILE PATHS
+# DATA PATH
 # ==================================================
 
 DATA = os.path.join(
@@ -117,7 +106,7 @@ DATA = os.path.join(
 )
 
 # ==================================================
-# LOAD DATASETS
+# LOAD DATA
 # ==================================================
 
 @st.cache_data
@@ -190,7 +179,7 @@ rider_cost["rider_cost_per_order"] = pd.to_numeric(
     errors="coerce"
 ).fillna(0)
 
-# Join store information
+# Store information
 orders = orders.merge(
     stores[["store_id", "night_enabled"]],
     on="store_id",
@@ -201,11 +190,9 @@ orders["night_enabled"] = (
     orders["night_enabled"].fillna(False)
 )
 
-# Join rider cost information
+# Rider cost information
 orders = orders.merge(
-    rider_cost[
-        ["hour", "rider_cost_per_order"]
-    ],
+    rider_cost[["hour", "rider_cost_per_order"]],
     on="hour",
     how="left"
 )
@@ -215,7 +202,7 @@ orders["rider_cost_per_order"] = (
 )
 
 # ==================================================
-# TITLE
+# DASHBOARD TITLE
 # ==================================================
 
 st.title(
@@ -251,14 +238,11 @@ city_filter = st.sidebar.radio(
 filtered = orders.copy()
 
 if night_filter != "All":
-
     filtered = filtered[
-        filtered["night_enabled"] ==
-        (night_filter == "True")
+        filtered["night_enabled"] == (night_filter == "True")
     ]
 
 if city_filter != "All":
-
     filtered = filtered[
         filtered["city"] == city_filter
     ]
@@ -312,10 +296,10 @@ k4.metric("Total Discounts", f"₹{total_discounts / 1_000_000:.2f}M")
 k5.metric("Night Orders", f"{night_orders:,}")
 k6.metric("Number of Customers", f"{total_customers:,}")
 
- 
+st.divider()
 
 # ==================================================
-# COMMON CHART LAYOUT
+# COMMON CHART STYLING
 # ==================================================
 
 def style_chart(fig):
@@ -323,23 +307,10 @@ def style_chart(fig):
     fig.update_layout(
         plot_bgcolor=SAGE,
         paper_bgcolor=SAGE,
-        font=dict(
-            color=DARK_TEXT,
-            size=11
-        ),
-        title_font=dict(
-            color=DARK_TEXT,
-            size=14
-        ),
-        margin=dict(
-            l=30,
-            r=20,
-            t=45,
-            b=35
-        ),
-        legend=dict(
-            font=dict(color=DARK_TEXT)
-        )
+        font=dict(color=DARK_TEXT, size=11),
+        title_font=dict(color=DARK_TEXT, size=15),
+        margin=dict(l=30, r=20, t=50, b=35),
+        legend=dict(font=dict(color=DARK_TEXT))
     )
 
     fig.update_xaxes(
@@ -357,7 +328,7 @@ def style_chart(fig):
     return fig
 
 # ==================================================
-# CHART 1: DELIVERY PERFORMANCE
+# DELIVERY PERFORMANCE
 # ==================================================
 
 st.subheader("Delivery Performance & Profit by City")
@@ -379,29 +350,28 @@ with chart1:
         x="Performance",
         y="Orders",
         title="Delivery Performance for Orders",
-        color_discrete_sequence=[GREEN]
+        color_discrete_sequence=[GREEN],
+        text="Orders"
     )
 
     fig1.update_traces(
-    texttemplate="%{y:,}",
-    textposition="outside",
-    marker_color="#245C4A"
-   )
+        texttemplate="%{y:,}",
+        textposition="outside"
+    )
 
-   fig1.update_layout(
-    showlegend=False,
-    yaxis_title="Number of Orders",
-    xaxis_title="Delivery Performance",
-    title_font_size=16
-   )
+    fig1.update_layout(
+        showlegend=False,
+        yaxis_title="Number of Orders",
+        xaxis_title="Delivery Performance"
+    )
 
-st.plotly_chart(
-    style_chart(fig1),
-    use_container_width=True
-)
+    st.plotly_chart(
+        style_chart(fig1),
+        use_container_width=True
+    )
 
 # ==================================================
-# CHART 2: PROFIT BY CITY
+# PROFIT BY CITY
 # ==================================================
 
 with chart2:
@@ -449,10 +419,21 @@ with chart2:
         y="city",
         orientation="h",
         title="Profit by City",
-        color_discrete_sequence=[GREEN]
+        color_discrete_sequence=[GREEN],
+        text="Profit"
     )
 
-    fig2.update_layout(showlegend=False)
+    fig2.update_traces(
+        texttemplate="₹%{x:,.0f}",
+        textposition="outside",
+        cliponaxis=False
+    )
+
+    fig2.update_layout(
+        showlegend=False,
+        xaxis_title="Profit (₹)",
+        yaxis_title="City"
+    )
 
     st.plotly_chart(
         style_chart(fig2),
@@ -470,7 +451,7 @@ st.subheader("GMV & Order Analysis")
 chart3, chart4, chart5 = st.columns(3)
 
 # ==================================================
-# CHART 3: AVERAGE GMV BY PERIOD
+# AVERAGE GMV BY PERIOD
 # ==================================================
 
 with chart3:
@@ -488,7 +469,14 @@ with chart3:
         y="Period",
         orientation="h",
         title="Average GMV by Order Period",
-        color_discrete_sequence=[GREEN]
+        color_discrete_sequence=[GREEN],
+        text="Average_GMV"
+    )
+
+    fig3.update_traces(
+        texttemplate="₹%{x:,.0f}",
+        textposition="outside",
+        cliponaxis=False
     )
 
     fig3.update_layout(showlegend=False)
@@ -499,7 +487,7 @@ with chart3:
     )
 
 # ==================================================
-# CHART 4: GMV BY CITY
+# GMV BY CITY
 # ==================================================
 
 with chart4:
@@ -516,10 +504,20 @@ with chart4:
         x="city",
         y="GMV",
         title="GMV by City",
-        color_discrete_sequence=[GREEN]
+        color_discrete_sequence=[GREEN],
+        text="GMV"
     )
 
-    fig4.update_layout(showlegend=False)
+    fig4.update_traces(
+        texttemplate="₹%{y:,.0f}",
+        textposition="outside"
+    )
+
+    fig4.update_layout(
+        showlegend=False,
+        xaxis_title="City",
+        yaxis_title="GMV (₹)"
+    )
 
     st.plotly_chart(
         style_chart(fig4),
@@ -527,7 +525,7 @@ with chart4:
     )
 
 # ==================================================
-# CHART 5: ORDERS BY STATUS
+# ORDERS BY DELIVERY STATUS
 # ==================================================
 
 with chart5:
@@ -553,10 +551,17 @@ with chart5:
         ]
     )
 
+    fig5.update_traces(
+        textposition="inside",
+        textinfo="label+percent",
+        marker=dict(line=dict(color=SAGE, width=2))
+    )
+
     fig5.update_layout(
         plot_bgcolor=SAGE,
         paper_bgcolor=SAGE,
-        font=dict(color=DARK_TEXT)
+        font=dict(color=DARK_TEXT),
+        legend=dict(font=dict(color=DARK_TEXT))
     )
 
     st.plotly_chart(
